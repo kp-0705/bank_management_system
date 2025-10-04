@@ -1,0 +1,157 @@
+else if(strcmp(role, "manager") == 0){
+    char buffer[256];
+    int n;
+
+    while(1){
+        // ---------------- Menu ----------------
+        char menu[] =
+            "\nManager Menu:\n"
+            "1.Activate/Deactivate Customer Accounts\n"
+            "2.Assign Loan Applications to Employees\n"
+            "3.Review Customer Feedback\n"
+            "4.Change Password\n"
+            "5.Logout\n"
+            "0.Exit\nChoice: ";
+        write(client, menu, strlen(menu));
+
+        // ---------------- Read choice ----------------
+        memset(buffer, 0, sizeof(buffer));
+        n = read(client, buffer, sizeof(buffer)-1);
+        if(n <= 0) break;
+        buffer[n] = '\0';
+        buffer[strcspn(buffer, "\n")] = 0;
+        int choice = atoi(buffer);
+
+        // ---------------- 1. Activate/Deactivate Customer ----------------
+        if(choice == 1){
+            char target[50];
+            write(client,"Enter customer username: ",25);
+            n = read(client,target,sizeof(target)-1);
+            if(n <= 0) continue;
+            target[n] = '\0';
+            target[strcspn(target,"\n")] = 0;
+
+            int fd = open("accounts.txt",O_RDONLY);
+            int tmp = open("temp.txt",O_WRONLY|O_CREAT|O_TRUNC,0644);
+            if(fd<0 || tmp<0){
+                write(client,"File error.\n",12);
+                if(fd>=0) close(fd);
+                if(tmp>=0) close(tmp);
+                continue;
+            }
+
+            char line[256]; int i=0, found=0; char ch;
+            while(read(fd,&ch,1) >0){
+                if(ch=='\n'){
+                    line[i]='\0';
+                    char u[50], p[50], r[20], status[20]; float bal;
+                    if(sscanf(line,"%[^,],%[^,],%[^,],%f,%s", u,p,r,&bal,status)==5){
+                        if(strcmp(u,target)==0){
+                            found=1;
+                            char msg[128];
+                            snprintf(msg,sizeof(msg),"Current status: %s\n",status);
+                            write(client,msg,strlen(msg));
+                            write(client,"Toggle account? (y/n): ",24);
+
+                            char ans[10]={0};
+                            n=read(client,ans,sizeof(ans)-1);
+                            if(n>0){
+                                ans[n]='\0';
+                                ans[strcspn(ans,"\n")]=0;
+                                if(ans[0]=='y'||ans[0]=='Y'){
+                                    if(strcmp(status,"active")==0) strcpy(status,"inactive");
+                                    else strcpy(status,"active");
+                                    write(client,"Account status updated.\n",25);
+                                } else write(client,"No changes made.\n",17);
+                            }
+                        }
+                        dprintf(tmp,"%s,%s,%s,%.2f,%s\n",u,p,r,bal,status);
+                    } else dprintf(tmp,"%s\n",line);
+                    i=0;
+                } else line[i++]=ch;
+            }
+            close(fd); close(tmp);
+            rename("temp.txt","accounts.txt");
+            if(!found) write(client,"Customer not found.\n",21);
+        }
+
+        // ---------------- 2. Assign Loan Applications ----------------
+        else if(choice==2){
+            char loanID[50], emp[50];
+            write(client,"Enter Loan ID: ",15);
+            n=read(client,loanID,sizeof(loanID)-1);
+            if(n<=0) continue;
+            loanID[n]='\0';
+            loanID[strcspn(loanID,"\n")]=0;
+
+            write(client,"Enter Employee username: ",26);
+            n=read(client,emp,sizeof(emp)-1);
+            if(n<=0) continue;
+            emp[n]='\0';
+            emp[strcspn(emp,"\n")]=0;
+
+            int fd=open("loans_applied.txt",O_WRONLY|O_CREAT|O_APPEND,0644);
+            if(fd<0){ write(client,"Error opening loans_applied.txt\n",32); continue; }
+            char entry[128]; snprintf(entry,sizeof(entry),"%s,%s\n",loanID,emp);
+            write(fd,entry,strlen(entry));
+            close(fd);
+            write(client,"Loan assigned successfully.\n",29);
+        }
+
+        // ---------------- 3. Review Customer Feedback ----------------
+        else if(choice==3){
+            int fd=open("feedback.txt",O_RDONLY);
+            if(fd<0){ write(client,"No feedback found.\n",20); continue; }
+            write(client,"Customer Feedback:\n",20);
+            char ch;
+            while(read(fd,&ch,1)>0) write(client,&ch,1);
+            close(fd);
+            write(client,"End of feedback.\n",18);
+        }
+
+        // ---------------- 4. Change Password ----------------
+        else if(choice==4){
+            write(client,"Enter new password: ",21);
+            n=read(client,buffer,sizeof(buffer)-1);
+            if(n<=0) continue;
+            buffer[n]='\0';
+            buffer[strcspn(buffer,"\n")]=0;
+
+            int fd=open("accounts.txt",O_RDONLY);
+            int tmp=open("temp.txt",O_WRONLY|O_CREAT|O_TRUNC,0644);
+            if(fd<0 || tmp<0){ write(client,"File error.\n",12); if(fd>=0) close(fd); if(tmp>=0) close(tmp); continue; }
+
+            char line[256]; int i=0; char c;
+            while(read(fd,&c,1)>0){
+                if(c=='\n'){
+                    line[i]='\0';
+                    char u[50],p[50],r[20],status[20]; float bal;
+                    if(sscanf(line,"%[^,],%[^,],%[^,],%f,%s",u,p,r,&bal,status)==5){
+                        if(strcmp(u,uname)==0) dprintf(tmp,"%s,%s,%s,%.2f,%s\n",u,buffer,r,bal,status);
+                        else dprintf(tmp,"%s\n",line);
+                    }
+                    i=0;
+                } else line[i++]=c;
+            }
+            close(fd); close(tmp);
+            rename("temp.txt","accounts.txt");
+            write(client,"Password changed successfully.\n",32);
+        }
+
+        // ---------------- 5. Logout ----------------
+        else if(choice==5){
+            write(client,"Logged out.\n",13);
+            break;
+        }
+
+        // ---------------- 0. Exit ----------------
+        else if(choice==0){
+            write(client,"Goodbye.\n",10);
+            break;
+        }
+
+        else write(client,"Invalid choice.\n",17);
+    }
+}
+
+

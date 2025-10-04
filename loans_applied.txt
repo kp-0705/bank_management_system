@@ -1,0 +1,3 @@
+loan001,custnew,5000.00,assigned_to:emp1,approved,approved
+loan002,cust2,10000.00,assigned_to:emp2,approved
+loan003,emp2
