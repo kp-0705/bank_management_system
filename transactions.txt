@@ -14,3 +14,9 @@ cust2,transfer_in,200.00
 cust1,deposit,300.00
 cust1,deposit,300.00
 cust1,withdraw,200.00
+cust1,deposit,100.00
+cust1,withdraw,100.00
+cust1,transfer_sent,100.00
+cust2,transfer_received,100.00
+cust1,transfer_sent,100.00
+admin,transfer_received,100.00

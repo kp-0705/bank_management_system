@@ -136,7 +136,7 @@ int customerLogin(int clientSock, char *username) {
 // Change customer password
 void changeCustomerPassword(const char *uname, int clientSock) {
     char newPass[50];
-    write(clientSock, "Enter new password: ", 20);
+    write(clientSock, "Enter new password:", 19);
     if (safe_read(clientSock, newPass, sizeof(newPass)) <= 0) return;
 
     int fd = open("accounts.txt", O_RDONLY);

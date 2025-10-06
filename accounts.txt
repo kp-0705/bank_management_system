@@ -1,6 +1,7 @@
-admin,admin123,admin,0,active,0
-emp1,pass123,employee,0.00,active,0
-mgr1,pass3,manager,0,active,0
-cust1,pass12345,customer,1300.00,active,0
-cust2,5678,customer,3300.00,active,0
-cust33,12343421,customer,12000.00,active,0
+admin,admin123,admin,100.00,active,0
+emp1,emp111,employee,0.00,active,0
+mgr1,mgr11,manager,0.00,active,0
+cust1,cust11,customer,1100.00,active,0
+cust2,5678,customer,3400.00,active,0
+cust33,123,customer,12000.00,active,0
+emp10,emp11,employee,0.00,active,0

@@ -170,20 +170,21 @@ void approveRejectLoan(int clientSock) {
         write(clientSock, "No pending loan found for user.\n", 32);
 }
 
-// ✅ View assigned (customer) transactions
 void viewCustomerTransactions(int clientSock) {
     char uname[50], buf[256];
-    write(clientSock, "Enter customer username: ", 25);
+    write(clientSock, "Enter customer username:", 24);
     if (safe_read(clientSock, uname, sizeof(uname)) <= 0) return;
 
     int fd = open("transactions.txt", O_RDONLY);
     if (fd < 0) {
-        write(clientSock, "No transactions found.\n", 24);
+        write(clientSock, "No transactions found.\n\nReturning to menu...", 45);
         return;
     }
 
     write(clientSock, "\n--- Customer Transactions ---\n", 32);
     char line[256], c; int i = 0;
+    int found = 0;
+
     while (read(fd, &c, 1) > 0) {
         if (c == '\n') {
             line[i] = '\0';
@@ -192,19 +193,26 @@ void viewCustomerTransactions(int clientSock) {
                 if (strcmp(u, uname) == 0) {
                     sprintf(buf, "%s - %.2f\n", type, amt);
                     write(clientSock, buf, strlen(buf));
+                    found = 1;
                 }
             }
             i = 0;
         } else line[i++] = c;
     }
+
     close(fd);
-    write(clientSock, "\nEnd of transactions.\n", 23);
+
+    if (!found)
+        write(clientSock, "No transactions for this customer.\n", 35);
+
+    write(clientSock, "\nEnd of transactions.",strlen("\nEnd of transactions."));
 }
+
 
 // ✅ Change employee password
 void changeEmployeePassword(const char *uname, int clientSock) {
     char newPass[50];
-    write(clientSock, "Enter new password: ", 20);
+    write(clientSock, "Enter new password:", 19);
     if (safe_read(clientSock, newPass, sizeof(newPass)) <= 0) return;
 
     int fd = open("accounts.txt", O_RDONLY);
@@ -232,7 +240,7 @@ void changeEmployeePassword(const char *uname, int clientSock) {
     close(tmp);
     rename("temp.txt", "accounts.txt");
 
-    write(clientSock, "Password changed successfully.\n", 32);
+    write(clientSock, "Password changed successfully",strlen("Password changed successfully"));
 }
 
 // ✅ Employee login

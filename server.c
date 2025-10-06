@@ -35,21 +35,25 @@ void handleClient(int sockfd) {
     switch(choice) {
         case 1:
             adminHandler(sockfd);
+             printf("\nADMIN disconnected.\n");
             break;
         case 2:
             employeeHandler(sockfd);
+            printf("\nEMPLOYEE disconnected.\n");
             break;
         case 3:
             managerHandler(sockfd);
+            printf("\nMANAGER disconnected.\n");
             break;
         case 4:
             customerHandler(sockfd);
+            printf("\nCUSTOMER disconnected.\n");
             break;
         default:
             write(sockfd, "Invalid choice. Closing connection.$", 37);
             break;
     }
-    printf("\nClient disconnected.\n");
+    
 }
 
 int main() {
