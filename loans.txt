@@ -1,0 +1,5 @@
+L001,cust1,50000,pending,emp1
+L002,cust2,100000,approved,emp2
+L003,cust3,75000,rejected,emp3
+L004,cust1,25000,pending,none
+L005,cust4,120000,pending,none
