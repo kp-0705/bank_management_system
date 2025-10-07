@@ -8,7 +8,7 @@
 #include <fcntl.h>
 #include "utils.h"
 
-// ✅ Update login status (0=logged out, 1=logged in)
+// (0=logged out, 1=logged in)
 void update_manager_login_status(const char *uname, int status) {
     int fd = open("accounts.txt", O_RDONLY);
     int tmp = open("temp.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
@@ -31,7 +31,7 @@ void update_manager_login_status(const char *uname, int status) {
     rename("temp.txt","accounts.txt");
 }
 
-// ✅ Manager login
+
 int managerLogin(int clientSock, char *username){
     char pass[50];
     write(clientSock,"Enter username: ",16);
@@ -74,7 +74,6 @@ int managerLogin(int clientSock, char *username){
     }
 }
 
-// ✅ Activate/Deactivate Customer Accounts
 void toggleCustomerStatus(int clientSock){
     char uname[50], status[50];
     write(clientSock,"Enter customer username: ",25);
@@ -110,7 +109,7 @@ void toggleCustomerStatus(int clientSock){
         write(clientSock,"Customer not found.\n",21);
 }
 
-// ✅ Assign Loan Application to Employee
+
 void assignLoan(int clientSock){
     char uname[50], emp[50];
     write(clientSock,"Enter customer username to assign: ",35);
@@ -146,7 +145,7 @@ void assignLoan(int clientSock){
         write(clientSock,"No loan found for given customer.\n",strlen("No loan found for given customer.\n"));
 }
 
-// ✅ View Customer Feedback
+
 void viewFeedback(int clientSock){
     int fd=open("feedback.txt",O_RDONLY);
     if(fd<0){ write(clientSock,"No feedback found.\n",20); return; }
@@ -164,7 +163,6 @@ void viewFeedback(int clientSock){
     close(fd);
 }
 
-// ✅ Change manager password
 void changeManagerPassword(const char *uname, int clientSock){
     char newPass[50];
     write(clientSock,"Enter new password:",19);
@@ -222,6 +220,7 @@ void managerHandler(int clientSock){
                 break;
         }
     }
+
     update_manager_login_status(uname,0);
 }
 
