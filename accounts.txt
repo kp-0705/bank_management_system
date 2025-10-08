@@ -2,7 +2,7 @@ admin,mgr1,admin,100.00,active,0
 emp1,emp123,employee,50000.00,active,0
 emp2,pass2,employee,50000.00,active,0
 mgr1,pass3,manager,100000.00,active,0
-cust1,cust123,customer,1100.00,active,0
+cust1,cust123,customer,11100.00,active,0
 cust2,pass,customer,2400.00,active,0
 cust33,123,customer,13000.00,inactive,0
 Dave,2901,customer,100000.00,inactive,0

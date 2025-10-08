@@ -24,3 +24,7 @@ cust2,deposit,100.00
 cust2,withdraw,100.00
 cust2,transfer_sent,1000.00
 cust33,transfer_received,1000.00
+Dave,deposit,20000.00
+Dave,withdraw,10000.00
+Dave,transfer_sent,10000.00
+cust1,transfer_received,10000.00

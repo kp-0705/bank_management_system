@@ -159,7 +159,7 @@ void changeCustomerPassword(const char *uname, int clientSock) {
 
     close(fd); close(tmp);
     rename("temp.txt", "accounts.txt");
-    write(clientSock, "Password changed successfully.\n", 32);
+    write(clientSock, "Password changed successfully.\n",strlen("Password changed successfully.\n"));
 }
 
 // Apply for loan
