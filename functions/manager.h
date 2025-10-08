@@ -165,7 +165,7 @@ void viewFeedback(int clientSock){
 
 void changeManagerPassword(const char *uname, int clientSock){
     char newPass[50];
-    write(clientSock,"Enter new password:",strlen("Enter new password:"));
+    write(clientSock,"Enter new password:",19);
     if(safe_read(clientSock,newPass,sizeof(newPass))<=0) return;
 
     int fd=open("accounts.txt",O_RDONLY);
@@ -190,6 +190,7 @@ void changeManagerPassword(const char *uname, int clientSock){
     write(clientSock,"Password changed successfully.\n",strlen("Password changed successfully.\n"));
 }
 
+//Manager menu handler with 0.Exit
 void managerHandler(int clientSock){
     char uname[50], buffer[256];
 

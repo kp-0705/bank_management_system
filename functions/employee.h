@@ -8,6 +8,7 @@
 #include <fcntl.h>
 #include "utils.h"
 
+//  Add new customer
 void addCustomer(int clientSock) {
     char uname[50], pass[50], buf[256];
 
@@ -74,7 +75,7 @@ void update_employee_login_status(const char *uname, int status) {
 void modifyCustomer(int clientSock) {
     int fd = open("accounts.txt", O_RDONLY);
     if (fd < 0) {
-        write(clientSock, "Error: Could not open accounts file.\n", 37);
+        write(clientSock, "Error: Could not open accounts file.\n", strlen("Error: Could not open accounts file.\n"));
         return;
     }
 
@@ -105,7 +106,7 @@ void modifyCustomer(int clientSock) {
 
     // --- Step 2: Ask for username to modify ---
     char uname[50], newUname[50], newPass[50];
-    write(clientSock, "\nEnter customer username to modify: ",strlen("\nEnter customer username to modify: "));
+    write(clientSock, "\nEnter customer username to modify:",strlen("\nEnter customer username to modify:"));
     if (safe_read(clientSock, uname, sizeof(uname)) <= 0) return;
 
     write(clientSock, "Enter new username: ", 21);
@@ -154,9 +155,9 @@ void modifyCustomer(int clientSock) {
 
     // --- Step 4: Confirmation ---
     if (modified)
-        write(clientSock, "\nCustomer name and password updated successfully.\n",strlen("\nCustomer name and password updated successfully.\n"));
+        write(clientSock, "\nCustomer name and password updated successfully.\n", strlen("\nCustomer name and password updated successfully.\n"));
     else
-        write(clientSock, "\nCustomer not found or invalid username.\n", strlen("\nCustomer not found or invalid username.\n"));
+        write(clientSock, "\nCustomer not found or invalid username.\n",strlen("\nCustomer not found or invalid username.\n"));
 }
 
 // Helper to generate next Loan ID
@@ -244,11 +245,12 @@ void processLoan(int clientSock) {
     else
         write(clientSock, "New loan application recorded as 'pending'.\n",strlen("New loan application recorded as 'pending'.\n"));
 }
+
 void approveRejectLoan(int clientSock) {
     char empUsername[50] = {0};
     char loanId[10], choiceStr[10];
 
-    // 🔍 Step 1: Identify currently logged-in employee
+    // Step 1: Identify currently logged-in employee
     int fdAcc = open("accounts.txt", O_RDONLY);
     if (fdAcc < 0) {
         write(clientSock, "Error opening accounts file.\n", 30);
@@ -309,7 +311,7 @@ void approveRejectLoan(int clientSock) {
             float amt;
 
             if (sscanf(line, "%[^,],%[^,],%f,%[^,],%s", lid, user, &amt, status, assigned) == 5) {
-                // ✅ Only update loan that matches ID AND assigned employee
+                // Only update loan that matches ID AND assigned employee
                 if (strcmp(lid, loanId) == 0 && strcmp(assigned, empUsername) == 0) {
                     found = 1;
                     if (choice == 1) strcpy(status, "approved");
@@ -333,14 +335,13 @@ void approveRejectLoan(int clientSock) {
     // 🔹 Step 4: Show final message
     if (found) {
         if (choice == 1)
-            write(clientSock, "Loan approved successfully.\n",strlen("Loan approved successfully.\n"));
+            write(clientSock, "Loan approved successfully.\n", strlen("Loan approved successfully.\n"));
         else
-            write(clientSock, "Loan rejected successfully.\n",strlen("Loan rejected successfully.\n"));
+            write(clientSock, "Loan rejected successfully.\n", strlen("Loan rejected successfully.\n"));
     } else {
-        write(clientSock, "Loan ID not found or not assigned to you.\n",strlen("Loan ID not found or not assigned to you.\n"));
+        write(clientSock, "Loan ID not found or not assigned to you.\n", strlen("Loan ID not found or not assigned to you.\n"));
     }
 }
-
 
 void viewCustomerTransactions(int clientSock) {
     char uname[50], buf[256];
@@ -375,12 +376,13 @@ void viewCustomerTransactions(int clientSock) {
     close(fd);
 
     if (!found)
-        write(clientSock, "No transactions for this customer.\n", 35);
+        write(clientSock, "No transactions for this customer.\n",strlen("No transactions for this customer.\n"));
 
     write(clientSock, "\nEnd of transactions.",strlen("\nEnd of transactions."));
 }
 
 
+// Change employee password
 void changeEmployeePassword(const char *uname, int clientSock) {
     char newPass[50];
     write(clientSock, "Enter new password:", 19);
@@ -414,6 +416,7 @@ void changeEmployeePassword(const char *uname, int clientSock) {
     write(clientSock, "Password changed successfully",strlen("Password changed successfully"));
 }
 
+// Employee login
 int employeeLogin(int clientSock, char *username) {
     char pass[50];
     write(clientSock, "Enter username: ", 16);
@@ -457,6 +460,7 @@ int employeeLogin(int clientSock, char *username) {
     }
 }
 
+// Employee menu handler with 0.Exit
 void employeeHandler(int clientSock) {
     char uname[50], buffer[256];
 
@@ -473,8 +477,7 @@ void employeeHandler(int clientSock) {
             case 1: addCustomer(clientSock); break;
             case 2: modifyCustomer(clientSock); break;
             case 3: processLoan(clientSock); break;
-            case 4: approveRejectLoan(clientSock);
-             break;
+            case 4: approveRejectLoan(clientSock); break;
             case 5: viewCustomerTransactions(clientSock); break;
             case 6: changeEmployeePassword(uname, clientSock); break;
             case 7:
