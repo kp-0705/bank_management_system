@@ -477,7 +477,9 @@ void employeeHandler(int clientSock) {
             case 1: addCustomer(clientSock); break;
             case 2: modifyCustomer(clientSock); break;
             case 3: processLoan(clientSock); break;
-            case 4: approveRejectLoan(clientSock); break;
+            case 4: approveRejectLoan(clientSock);
+                    // login employee only change his assign loan using LOANID:::
+                     break;
             case 5: viewCustomerTransactions(clientSock); break;
             case 6: changeEmployeePassword(uname, clientSock); break;
             case 7:
