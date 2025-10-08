@@ -8,7 +8,7 @@
 #include <fcntl.h>
 #include "utils.h"
 
-// ✅ Update login status for admin
+
 void update_admin_login_status(const char *uname, int status) {
     int fd = open("accounts.txt", O_RDONLY);
     int tmp = open("temp.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
@@ -31,7 +31,6 @@ void update_admin_login_status(const char *uname, int status) {
     rename("temp.txt","accounts.txt");
 }
 
-// ✅ Admin login
 int adminLogin(int clientSock, char *username){
     char pass[50];
     write(clientSock,"Enter username: ",16);
@@ -74,7 +73,6 @@ int adminLogin(int clientSock, char *username){
     }
 }
 
-// ✅ Add new bank employee
 void addEmployee(int clientSock){
     char uname[50], pass[50], buf[256];
     write(clientSock,"Enter new employee username: ",30);
@@ -108,44 +106,76 @@ void addEmployee(int clientSock){
     write(clientSock,buf,strlen(buf));
 }
 
-// ✅ Modify user details (password only)
-void modifyUser(int clientSock){
-    char uname[50], newPass[50];
-    write(clientSock,"Enter username to modify: ",26);
-    if(safe_read(clientSock,uname,sizeof(uname))<=0) return;
-    write(clientSock,"Enter new password: ",20);
-    if(safe_read(clientSock,newPass,sizeof(newPass))<=0) return;
 
-    int fd=open("accounts.txt",O_RDONLY);
-    int tmp=open("temp.txt",O_WRONLY|O_CREAT|O_TRUNC,0644);
-    if(fd<0||tmp<0) return;
+void modifyUser(int clientSock) {
+    char oldUname[50], newUname[50], newPass[50];
 
-    char line[256], c; int i=0, modified=0;
-    while(read(fd,&c,1)>0){
-        if(c=='\n'){
-            line[i]='\0';
-            char u[50], p[50], role[20], stat[20]; float bal; int loggedin;
-            if(sscanf(line,"%[^,],%[^,],%[^,],%f,%[^,],%d",u,p,role,&bal,stat,&loggedin)==6){
-                if(strcmp(u,uname)==0){
-                    dprintf(tmp,"%s,%s,%s,%.2f,%s,%d\n",u,newPass,role,bal,stat,loggedin);
-                    modified=1;
-                } else dprintf(tmp,"%s\n",line);
-            } else dprintf(tmp,"%s\n",line);
-            i=0;
-        } else line[i++]=c;
+    // Step 1: Get old username
+    write(clientSock, "Enter username to modify: ", 26);
+    if (safe_read(clientSock, oldUname, sizeof(oldUname)) <= 0) return;
+
+    // Step 2: Get new username
+    write(clientSock, "Enter new username (press ENTER to keep same): ", 47);
+    if (safe_read(clientSock, newUname, sizeof(newUname)) <= 0) return;
+
+    // Step 3: Get new password
+    write(clientSock, "Enter new password (press ENTER to keep same): ", 47);
+    if (safe_read(clientSock, newPass, sizeof(newPass)) <= 0) return;
+
+    int fd = open("accounts.txt", O_RDONLY);
+    int tmp = open("temp.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (fd < 0 || tmp < 0) {
+        write(clientSock, "Error: Could not open account file.\n", 36);
+        return;
     }
-    close(fd); close(tmp);
-    rename("temp.txt","accounts.txt");
 
-    if(modified) 
-    write(clientSock,"User password updated.\n",strlen("User password updated.\n"));
-    else write(clientSock,"User not found.\n",17);
+    char line[256], c;
+    int i = 0, modified = 0;
+
+    while (read(fd, &c, 1) > 0) {
+        if (c == '\n') {
+            line[i] = '\0';
+            char u[50], p[50], role[20], stat[20];
+            float bal;
+            int logged;
+
+            if (sscanf(line, "%[^,],%[^,],%[^,],%f,%[^,],%d", 
+                       u, p, role, &bal, stat, &logged) == 6) {
+                if (strcmp(u, oldUname) == 0) {
+                    // If new fields are blank, keep old ones
+                    char finalU[50], finalP[50];
+                    strcpy(finalU, (strlen(newUname) > 0) ? newUname : u);
+                    strcpy(finalP, (strlen(newPass) > 0) ? newPass : p);
+
+                    dprintf(tmp, "%s,%s,%s,%.2f,%s,%d\n",
+                            finalU, finalP, role, bal, stat, logged);
+                    modified = 1;
+                } else {
+                    dprintf(tmp, "%s\n", line);
+                }
+            } else {
+                dprintf(tmp, "%s\n", line);
+            }
+            i = 0;
+        } else {
+            line[i++] = c;
+        }
+    }
+
+    close(fd);
+    close(tmp);
+    rename("temp.txt", "accounts.txt");
+
+    if (modified)
+        write(clientSock, "User details updated successfully.\n",strlen( "User details updated successfully.\n"));
+    else
+        write(clientSock, "User not found.\n", 17);
 }
 
-// ✅ Change admin password
+
 void changeAdminPassword(const char *uname,int clientSock){
     char newPass[50];
-    write(clientSock,"Enter new password:",19);
+    write(clientSock,"Enter new password:",strlen("Enter new password:"));
     if(safe_read(clientSock,newPass,sizeof(newPass))<=0) return;
 
     int fd=open("accounts.txt",O_RDONLY);
@@ -167,10 +197,9 @@ void changeAdminPassword(const char *uname,int clientSock){
     }
     close(fd); close(tmp);
     rename("temp.txt","accounts.txt");
-    write(clientSock,"Password changed successfully.\n",32);
+    write(clientSock,"Password changed successfully.\n",strlen("Password changed successfully.\n"));
 }
 
-// ✅ Admin menu handler with 0.Exit
 void adminHandler(int clientSock){
     char uname[50], buffer[256];
     if(!adminLogin(clientSock,uname)) return;
@@ -185,7 +214,8 @@ void adminHandler(int clientSock){
             case 1: addEmployee(clientSock); break;
             case 2: modifyUser(clientSock); break;
             case 3: write(clientSock,"Manage User Roles under construction.\n",38); break;
-            case 4: changeAdminPassword(uname,clientSock); break;
+            case 4: changeAdminPassword(uname,clientSock); 
+                  break;
             case 5:
                 update_admin_login_status(uname,0);
                 write(clientSock,"Logging out...\n",15);

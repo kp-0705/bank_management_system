@@ -20,3 +20,7 @@ cust1,transfer_sent,100.00
 cust2,transfer_received,100.00
 cust1,transfer_sent,100.00
 admin,transfer_received,100.00
+cust2,deposit,100.00
+cust2,withdraw,100.00
+cust2,transfer_sent,1000.00
+cust33,transfer_received,1000.00
