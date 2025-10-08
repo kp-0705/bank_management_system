@@ -1,9 +1,10 @@
 admin,admin123,admin,100.00,active,0
-emp1,emp1,employee,0.00,active,0
-mgr1,mgr1,manager,0.00,active,0
-custt,cust123,customer,1100.00,active,0
+emp1,passemp1,employee,2500.00,active,0
+mgr1,mgr123,manager,0.00,active,0
+cust1,pass1212,customer,1100.00,active,0
 cust2,pass,customer,2400.00,inactive,0
 cust33,123,customer,13000.00,active,0
 emp10,emp11,employee,0.00,active,0
 Aditya,2901,employee,0.00,active,0
-Dave,2901,customer,0.00,active,0
+Dave,2901,customer,100000.00,active,0
+cust1234,passcust,customer,0.00,active,0
