@@ -9,7 +9,8 @@
 #include "utils.h"
 
 // (0=logged out, 1=logged in)
-void update_manager_login_status(const char *uname, int status) {
+void update_manager_login_status(const char *uname, int status) 
+{
     int fd = open("accounts.txt", O_RDONLY);
     int tmp = open("temp.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
     if(fd < 0 || tmp < 0){ if(fd>=0) close(fd); if(tmp>=0) close(tmp); return; }
@@ -19,63 +20,86 @@ void update_manager_login_status(const char *uname, int status) {
         if(c=='\n'){
             line[i]='\0';
             char u[50], p[50], role[20], stat[20]; float bal; int loggedin;
-            if(sscanf(line,"%[^,],%[^,],%[^,],%f,%[^,],%d", u,p,role,&bal,stat,&loggedin)==6){
+            if(sscanf(line,"%[^,],%[^,],%[^,],%f,%[^,],%d", u,p,role,&bal,stat,&loggedin)==6)
+            {
                 if(strcmp(u,uname)==0)
                     dprintf(tmp,"%s,%s,%s,%.2f,%s,%d\n",u,p,role,bal,stat,status);
-                else dprintf(tmp,"%s\n",line);
-            } else dprintf(tmp,"%s\n",line);
+                else 
+                dprintf(tmp,"%s\n",line);
+            } 
+            else 
+            dprintf(tmp,"%s\n",line);
             i=0;
-        } else line[i++]=c;
+        } 
+        else 
+        line[i++]=c;
     }
-    close(fd); close(tmp);
+    close(fd); 
+    close(tmp);
     rename("temp.txt","accounts.txt");
 }
 
 
-int managerLogin(int clientSock, char *username){
+int managerLogin(int clientSock, char *username)
+{
     char pass[50];
     write(clientSock,"Enter username: ",16);
-    if(safe_read(clientSock,username,50)<=0) return 0;
+    if(safe_read(clientSock,username,50)<=0) 
+    return 0;
 
     write(clientSock,"Enter password: ",16);
-    if(safe_read(clientSock,pass,50)<=0) return 0;
+    if(safe_read(clientSock,pass,50)<=0) 
+    return 0;
 
     int fd=open("accounts.txt",O_RDONLY);
-    if(fd<0) return 0;
+    if(fd<0) 
+    return 0;
 
-    char line[256], c; int i=0, found=0, already=0;
-    while(read(fd,&c,1)>0){
-        if(c=='\n'){
+    char line[256], c; 
+    int i=0, found=0, already=0;
+    while(read(fd,&c,1)>0)
+    {
+        if(c=='\n')
+        {
             line[i]='\0';
-            char u[50], p[50], role[20], stat[20]; float bal; int loggedin;
+            char u[50], p[50], role[20], stat[20]; 
+            float bal; int loggedin;
             if(sscanf(line,"%[^,],%[^,],%[^,],%f,%[^,],%d",u,p,role,&bal,stat,&loggedin)==6){
                 if(strcmp(u,username)==0 && strcmp(p,pass)==0 && strcmp(role,"manager")==0){
-                    if(loggedin==1){ already=1; break; }
-                    found=1; break;
+                    if(loggedin==1)
+                    { already=1; 
+                        break; }
+                    found=1; 
+                    break;
                 }
             }
             i=0;
-        } else line[i++]=c;
+        } 
+        else line[i++]=c;
     }
     close(fd);
 
-    if(already){
+    if(already)
+    {
         write(clientSock,"User already logged in.\n",25);
         return 0;
     }
 
-    if(found){
+    if(found)
+    {
         update_manager_login_status(username,1);
         write(clientSock,"Login successful!\n",18);
         return 1;
-    } else {
+    } 
+    else 
+    {
         write(clientSock,"Invalid credentials.\n",22);
         return 0;
     }
 }
 
 void toggleCustomerStatus(int clientSock) {
-    // --- Step 1: Show all customers ---
+    //  Show all customers ---
     int fd = open("accounts.txt", O_RDONLY);
     if(fd < 0) {
         write(clientSock, "Error opening accounts file.\n", 29);
@@ -100,15 +124,17 @@ void toggleCustomerStatus(int clientSock) {
     }
     close(fd);
 
-    // --- Step 2: Ask for username and new status ---
+    // Ask for username and new status ---
     char uname[50], status[50];
     write(clientSock, "\nEnter customer username to update: ", 36);
-    if(safe_read(clientSock, uname, sizeof(uname)) <= 0) return;
+    if(safe_read(clientSock, uname, sizeof(uname)) <= 0) 
+    return;
 
     write(clientSock, "Enter new status (active/inactive): ", 36);
-    if(safe_read(clientSock, status, sizeof(status)) <= 0) return;
+    if(safe_read(clientSock, status, sizeof(status)) <= 0) 
+    return;
 
-    // --- Step 3: Update the status ---
+    //Update the status ---
     fd = open("accounts.txt", O_RDONLY);
     int tmp = open("temp.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
     if(fd < 0 || tmp < 0) return;
@@ -116,21 +142,29 @@ void toggleCustomerStatus(int clientSock) {
     i = 0; 
     int found = 0;
     while(read(fd, &c, 1) > 0) {
-        if(c == '\n') {
+        if(c == '\n') 
+        {
             line[i] = '\0';
-            char u[50], p[50], role[20], stat[20]; float bal; int loggedin;
-            if(sscanf(line, "%[^,],%[^,],%[^,],%f,%[^,],%d", u, p, role, &bal, stat, &loggedin) == 6) {
-                if(strcmp(u, uname) == 0 && (strcmp(role, "customer") == 0 || strcmp(role, "employee") == 0 )) {
+            char u[50], p[50], role[20], stat[20]; 
+            float bal; 
+            int loggedin;
+            if(sscanf(line, "%[^,],%[^,],%[^,],%f,%[^,],%d", u, p, role, &bal, stat, &loggedin) == 6) 
+            {
+                if(strcmp(u, uname) == 0 && (strcmp(role, "customer") == 0 || strcmp(role, "employee") == 0 )) 
+                {
                     dprintf(tmp, "%s,%s,%s,%.2f,%s,%d\n", u, p, role, bal, status, loggedin);
                     found = 1;
-                } else {
+                } else 
+                {
                     dprintf(tmp, "%s\n", line);
                 }
-            } else {
+            } 
+            else {
                 dprintf(tmp, "%s\n", line);
             }
             i = 0;
-        } else line[i++] = c;
+        } 
+        else line[i++] = c;
     }
 
     close(fd); 
@@ -146,19 +180,23 @@ void toggleCustomerStatus(int clientSock) {
 void assignLoan(int clientSock) {
     char cust[50], emp[50];
     write(clientSock, "Enter customer username to assign: ", 35);
-    if(safe_read(clientSock, cust, sizeof(cust)) <= 0) return;
+    if(safe_read(clientSock, cust, sizeof(cust)) <= 0) 
+    return;
 
     write(clientSock, "Enter employee username: ", 25);
-    if(safe_read(clientSock, emp, sizeof(emp)) <= 0) return;
+    if(safe_read(clientSock, emp, sizeof(emp)) <= 0) 
+    return;
 
     int fd = open("loans.txt", O_RDONLY);
-    int tmp = open("temp.txt", O_WRONLY | O_CREAT | O_TRUNC, 0644);
-    if(fd < 0 || tmp < 0) return;
+    int tmp = open("temp.txt", O_WRONLY | O_CREAT | O_TRUNC,0644);
+    if(fd<0 || tmp<0) 
+    return;
 
-    char line[256], c;
-    int i = 0, found = 0;
+    char line[256],c;
+    int i = 0,found = 0;
 
-    while(read(fd, &c, 1) > 0) {
+    while(read(fd, &c, 1)>0) 
+    {
         if(c == '\n') {
             line[i] = '\0';
             char loanID[50], customer[50], status[20], assignedEmp[50];
@@ -169,14 +207,17 @@ void assignLoan(int clientSock) {
                 if(strcmp(customer, cust) == 0) {
                     dprintf(tmp, "%s,%s,%.2f,%s,%s\n", loanID, customer, amt, status, emp);
                     found = 1;
-                } else {
+                } 
+                else {
                     dprintf(tmp, "%s\n", line);
                 }
-            } else {
+            }
+             else {
                 dprintf(tmp, "%s\n", line); // if parsing fails, keep original line
             }
             i = 0;
-        } else {
+        } 
+        else {
             line[i++] = c;
         }
     }
@@ -197,7 +238,8 @@ void viewFeedback(int clientSock){
     { write(clientSock,"No feedback found.\n",20); 
         return; }
 
-    char line[256], c; int i=0;
+    char line[256], c; 
+    int i=0;
     write(clientSock,"\n--- Customer Feedback ---\n",strlen("\n--- Customer Feedback ---\n"));
     while(read(fd,&c,1)>0){
         if(c=='\n'){
@@ -205,7 +247,8 @@ void viewFeedback(int clientSock){
             write(clientSock,line,strlen(line));
             write(clientSock,"\n",1);
             i=0;
-        } else line[i++]=c;
+        } 
+        else line[i++]=c;
     }
     close(fd);
 }
@@ -224,15 +267,21 @@ void changeManagerPassword(const char *uname, int clientSock){
         if(c=='\n'){
             line[i]='\0';
             char u[50], p[50], role[20], stat[20]; float bal; int loggedin;
-            if(sscanf(line,"%[^,],%[^,],%[^,],%f,%[^,],%d",u,p,role,&bal,stat,&loggedin)==6){
+            if(sscanf(line,"%[^,],%[^,],%[^,],%f,%[^,],%d",u,p,role,&bal,stat,&loggedin)==6)
+            {
                 if(strcmp(u,uname)==0 && strcmp(role,"manager")==0)
                     dprintf(tmp,"%s,%s,%s,%.2f,%s,%d\n",u,newPass,role,bal,stat,loggedin);
-                else dprintf(tmp,"%s\n",line);
-            } else dprintf(tmp,"%s\n",line);
+                else
+                 dprintf(tmp,"%s\n",line);
+            } 
+            else 
+            dprintf(tmp,"%s\n",line);
             i=0;
-        } else line[i++]=c;
+        } 
+        else line[i++]=c;
     }
-    close(fd); close(tmp);
+    close(fd); 
+    close(tmp);
     rename("temp.txt","accounts.txt");
     write(clientSock,"Password changed successfully.\n",strlen("Password changed successfully.\n"));
 }
@@ -249,9 +298,11 @@ void managerHandler(int clientSock){
 
         int choice=atoi(buffer);
         switch(choice){
-            case 1: toggleCustomerStatus(clientSock); break;
+            case 1: toggleCustomerStatus(clientSock); 
+            break;
             case 2: assignLoan(clientSock); break;
-            case 3: viewFeedback(clientSock); break;
+            case 3: viewFeedback(clientSock); 
+            break;
             case 4: changeManagerPassword(uname,clientSock); break;
             case 5:
                 update_manager_login_status(uname,0);

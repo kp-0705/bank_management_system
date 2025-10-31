@@ -28,3 +28,4 @@ Dave,deposit,20000.00
 Dave,withdraw,10000.00
 Dave,transfer_sent,10000.00
 cust1,transfer_received,10000.00
+cust1,deposit,300.00
