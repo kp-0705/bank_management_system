@@ -1,2 +1,7 @@
-cust1,a
-cust1,a
+L001,cust1,50000.00,approved,emp1
+L002,cust2,100000.00,approved,emp2
+L003,custhip,12000.00,pending,emp33
+L004,cust3,12000.00,pending,emp2
+L005,Dave,200.00,under_review,emp33
+L006,cust2,40000.00,under_review,emp2
+L001,cust1,20000.00,pending,emp1
